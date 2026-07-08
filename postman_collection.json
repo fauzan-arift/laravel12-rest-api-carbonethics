@@ -1,0 +1,451 @@
+{
+	"info": {
+		"name": "Laravel 12 REST API - E-Commerce",
+		"description": "Postman collection for Laravel 12 REST API e-commerce system with Sanctum authentication.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "default"
+		}
+	],
+	"item": [
+		{
+			"name": "01 - Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test(\"Response has token\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('token');",
+							"    pm.expect(jsonData.data.token).to.be.a('string');",
+							"});",
+							"",
+							"pm.test(\"Response has user with role\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data.user).to.have.property('id');",
+							"    pm.expect(jsonData.data.user).to.have.property('role');",
+							"});",
+							"",
+							"var jsonData = pm.response.json();",
+							"if (jsonData.data && jsonData.data.token) {",
+							"    pm.globals.set('sanctum_token', jsonData.data.token);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"password\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/login",
+					"host": ["{{base_url}}"],
+					"path": ["login"]
+				}
+			}
+		},
+		{
+			"name": "02 - Login Invalid Credentials",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 401\", function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"pm.test(\"Response has error message\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('message');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"wrongpassword\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/login",
+					"host": ["{{base_url}}"],
+					"path": ["login"]
+				}
+			}
+		},
+		{
+			"name": "03 - List Products (Public)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has data array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('data');",
+							"    pm.expect(jsonData.data).to.be.an('array');",
+							"});",
+							"pm.test(\"Product has required fields\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    if (jsonData.data.length > 0) {",
+							"        var p = jsonData.data[0];",
+							"        pm.expect(p).to.have.property('id');",
+							"        pm.expect(p).to.have.property('name');",
+							"        pm.expect(p).to.have.property('price');",
+							"        pm.expect(p).to.have.property('status');",
+							"    }",
+							"});",
+							"var jsonData = pm.response.json();",
+							"if (jsonData.data && jsonData.data.length > 0) {",
+							"    pm.globals.set('product_id', jsonData.data[0].id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [{ "key": "Accept", "value": "application/json" }],
+				"url": {
+					"raw": "{{base_url}}/products",
+					"host": ["{{base_url}}"],
+					"path": ["products"]
+				}
+			}
+		},
+		{
+			"name": "04 - Show Product (Public)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has product data\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"    pm.expect(jsonData.data).to.have.property('name');",
+							"    pm.expect(jsonData.data).to.have.property('price');",
+							"    pm.expect(jsonData.data).to.have.property('status');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [{ "key": "Accept", "value": "application/json" }],
+				"url": {
+					"raw": "{{base_url}}/products/{{product_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["products", "{{product_id}}"]
+				}
+			}
+		},
+		{
+			"name": "05 - Create Product (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"pm.test(\"Response has created product\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"    pm.expect(jsonData.data).to.have.property('name');",
+							"    pm.expect(jsonData.data).to.have.property('price');",
+							"});",
+							"var jsonData = pm.response.json();",
+							"if (jsonData.data && jsonData.data.id) {",
+							"    pm.globals.set('new_product_id', jsonData.data.id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{sanctum_token}}" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Produk Baru\",\n    \"description\": \"Deskripsi produk baru\",\n    \"price\": 150000,\n    \"status\": \"active\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/products",
+					"host": ["{{base_url}}"],
+					"path": ["products"]
+				}
+			}
+		},
+		{
+			"name": "06 - Update Product (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Product is updated\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"    pm.expect(jsonData.data.name).to.eql('Produk Updated');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{sanctum_token}}" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Produk Updated\",\n    \"price\": 200000\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/products/{{new_product_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["products", "{{new_product_id}}"]
+				}
+			}
+		},
+		{
+			"name": "07 - Delete Product (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has success message\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('message');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{sanctum_token}}" }
+				],
+				"url": {
+					"raw": "{{base_url}}/products/{{new_product_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["products", "{{new_product_id}}"]
+				}
+			}
+		},
+		{
+			"name": "08 - Create Order (Public)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"pm.test(\"Response has order data\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"    pm.expect(jsonData.data).to.have.property('customer_name');",
+							"    pm.expect(jsonData.data).to.have.property('total_price');",
+							"    pm.expect(jsonData.data).to.have.property('items');",
+							"});",
+							"pm.test(\"Order status is pending\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data.status).to.eql('pending');",
+							"});",
+							"pm.test(\"Order items have subtotal\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data.items).to.be.an('array');",
+							"    pm.expect(jsonData.data.items.length).to.be.above(0);",
+							"    pm.expect(jsonData.data.items[0]).to.have.property('subtotal');",
+							"});",
+							"var jsonData = pm.response.json();",
+							"if (jsonData.data && jsonData.data.id) {",
+							"    pm.globals.set('order_id', jsonData.data.id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"customer_name\": \"Budi\",\n    \"customer_email\": \"budi@mail.com\",\n    \"items\": [\n        { \"product_id\": {{product_id}}, \"qty\": 2 }\n    ]\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/orders",
+					"host": ["{{base_url}}"],
+					"path": ["orders"]
+				}
+			}
+		},
+		{
+			"name": "09 - List Orders (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has data array\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('data');",
+							"    pm.expect(jsonData.data).to.be.an('array');",
+							"});",
+							"",
+							"var jsonData = pm.response.json();",
+							"if (jsonData.data && jsonData.data.length > 0) {",
+							"    pm.globals.set('order_id', jsonData.data[0].id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{sanctum_token}}" }
+				],
+				"url": {
+					"raw": "{{base_url}}/orders",
+					"host": ["{{base_url}}"],
+					"path": ["orders"]
+				}
+			}
+		},
+		{
+			"name": "10 - Show Order (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has order with items\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('id');",
+							"    pm.expect(jsonData.data).to.have.property('items');",
+							"    pm.expect(jsonData.data.items).to.be.an('array');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{sanctum_token}}" }
+				],
+				"url": {
+					"raw": "{{base_url}}/orders/{{order_id}}",
+					"host": ["{{base_url}}"],
+					"path": ["orders", "{{order_id}}"]
+				}
+			}
+		},
+		{
+			"name": "11 - Logout",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"pm.test(\"Response has success message\", function () {",
+							"    var jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('message');",
+							"});",
+							"pm.globals.set('sanctum_token', '');",
+							"pm.globals.set('order_id', '');",
+							"pm.globals.set('new_product_id', '');",
+							"pm.globals.set('product_id', '');"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Accept", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{sanctum_token}}" }
+				],
+				"url": {
+					"raw": "{{base_url}}/logout",
+					"host": ["{{base_url}}"],
+					"path": ["logout"]
+				}
+			}
+		}
+	]
+}
