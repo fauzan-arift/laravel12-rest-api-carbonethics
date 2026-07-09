@@ -1,4 +1,4 @@
-# Laravel 12 REST API — E-Commerce
+# Laravel 12 REST API - E-Commerce
 
 REST API sederhana untuk sistem e-commerce menggunakan **Laravel 12** dan **Laravel Sanctum**.
 
@@ -12,8 +12,6 @@ REST API sederhana untuk sistem e-commerce menggunakan **Laravel 12** dan **Lara
 | Composer | 2.x |
 | MySQL / MariaDB | 8.0+ / 10.4+ |
 | Git | any |
-
-> Cek versi: `php -v`, `composer -V`, `mysql --version`
 
 ---
 
@@ -54,27 +52,17 @@ DB_PASSWORD=        # isi password MySQL
 
 ### 5. Buat Database
 
-Project ini menggunakan **2 database terpisah**:
-
-| Database | Kegunaan |
-|---|---|
-| `laravel12_rest_api` | Development & Postman testing |
-| `laravel12_rest_api_testing` | Feature test (`php artisan test`) |
-
-Buat keduanya di MySQL:
+Buat database untuk development di MySQL:
 
 ```sql
 CREATE DATABASE laravel12_rest_api CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE laravel12_rest_api_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 Atau via terminal:
 
 ```bash
 mysql -u root -p -e "CREATE DATABASE laravel12_rest_api CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root -p -e "CREATE DATABASE laravel12_rest_api_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
-
 
 ### 6. Jalankan Migrasi & Seeder
 
@@ -372,12 +360,12 @@ Tersedia 2 file di root project:
 
 **Cara import:**
 1. Buka Postman
-2. Klik **Import** → pilih `postman_collection.json` → **Import**
-3. Klik **Import** lagi → pilih `postman_environment.json` → **Import**
-4. Di pojok kanan atas Postman, pilih environment **"Laravel 12 REST API - Local"**
+2. Klik **Import** -> pilih `postman_collection.json` -> **Import**
+3. Klik **Import** lagi -> pilih `postman_environment.json` -> **Import**
+4. Di pojok kanan atas Postman, pilih environment **"Laravel 12 REST API Environment"**
 
 **Urutan penggunaan:**
-1. Jalankan **Auth → Login** → token otomatis tersimpan ke variable `{{token}}`
+1. Jalankan **Auth -> Login** → token otomatis tersimpan ke variable `{{token}}`
 2. Gunakan endpoint lain yang membutuhkan token
 
 ---
