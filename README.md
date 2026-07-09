@@ -21,7 +21,7 @@ REST API sederhana untuk sistem e-commerce menggunakan **Laravel 12** dan **Lara
 
 ```bash
 git clone https://github.com/fauzan-arift/laravel12-rest-api-carbonethics.git
-cd laravel12-rest-api
+cd laravel12-rest-api-carbonethics
 ```
 
 ### 2. Install Dependencies
@@ -96,8 +96,8 @@ Project ini menggunakan **2 environment file** yang terpisah:
 
 | File | Kegunaan |
 |---|---|
-| `.env` | Development — `php artisan serve` |
-| `.env.testing` | Testing — `php artisan test` (auto-loaded Laravel) |
+| `.env` | Dev - `php artisan serve` |
+| `.env.testing` | Test - `php artisan test` (auto-loaded Laravel) |
 
 ### 1. Setup Environment Testing
 
