@@ -20,7 +20,7 @@ REST API sederhana untuk sistem e-commerce menggunakan **Laravel 12** dan **Lara
 ### 1. Clone Repository
 
 ```bash
-git clone <url-repo-ini>
+git clone https://github.com/fauzan-arift/laravel12-rest-api-carbonethics.git
 cd laravel12-rest-api
 ```
 
